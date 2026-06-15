@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Style Platform Boss Game</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{overflow:hidden;background:#5cc8ff}
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(#5cc8ff 0 70%,#5fd15f 70% 100%);
+}
+
+#hud{
+    position:absolute;
+    top:12px;
+    left:12px;
+    z-index:50;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+    text-shadow:2px 2px 4px black;
+    line-height:1.6;
+}
+
+#bossHud{
+    position:absolute;
+    top:15px;
+    right:15px;
+    width:230px;
+    z-index:60;
+    color:white;
+    font-weight:bold;
+    text-shadow:2px 2px black;
+    display:none;
+}
+
+#bossBar{
+    height:20px;
+    background:#222;
+    border:2px solid white;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+#bossHealth{
+    width:100%;
+    height:100%;
+    background:red;
+}
+
+#world{
+    position:absolute;
+    height:100%;
+    left:0;
+    top:0;
+}
+
+.cloud{
+    position:absolute;
+    width:130px;
+    height:45px;
+    background:white;
+    border-radius:50px;
+    box-shadow:inset -10px -10px 20px rgba(0,0,0,.12);
+}
+
+.cloud:before,.cloud:after{
+    content:"";
+    position:absolute;
+    background:white;
+    border-radius:50%;
+}
+
+.cloud:before{width:60px;height:60px;left:20px;top:-30px}
+.cloud:after{width:70px;height:70px;right:10px;top:-38px}
+
+.platform{
+    position:absolute;
+    background:linear-gradient(145deg,#b46b32,#6b3a16);
+    border:4px solid #4d260c;
+    border-radius:8px;
+    box-shadow:inset 8px 8px 10px rgba(255,255,255,.25),inset -8px -8px 10px rgba(0,0,0,.35),0 12px 0 #3a1d09,0 18px 18px rgba(0,0,0,.35);
+}
+
+.block{
+    position:absolute;
+    width:55px;
+    height:55px;
+    background:linear-gradient(145deg,#ffcf33,#b97900);
+    border:4px solid #7a4b00;
+    border-radius:8px;
+    box-shadow:inset 8px 8px 8px rgba(255,255,255,.35),inset -8px -8px 8px rgba(0,0,0,.35),0 8px 0 #6b4200;
+}
+
+.block:after{
+    content:"?";
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    font-size:35px;
+    font-weight:bold;
+    text-shadow:2px 2px #7a4b00;
+}
+
+.coin{
+    position:absolute;
+    width:35px;
+    height:35px;
+    background:radial-gradient(circle at 30% 30%,#fff7a8,#ffd700,#c98a00);
+    border-radius:50%;
+    border:4px solid #c98a00;
+    box-shadow:inset -6px -6px 10px rgba(0,0,0,.25),0 0 15px gold;
+    animation:coinSpin 1s infinite linear;
+}
+
+@keyframes coinSpin{
+    0%{transform:scaleX(1)}
+    50%{transform:scaleX(.25)}
+    100%{transform:scaleX(1)}
+}
+
+.player{
+    position:absolute;
+    width:55px;
+    height:90px;
+    filter:drop-shadow(8px 12px 8px rgba(0,0,0,.35));
+}
+
+.player.big{
+    transform-origin:bottom;
+}
+
+.head{
+    position:absolute;
+    width:42px;
+    height:42px;
+    left:7px;
+    top:5px;
+    background:radial-gradient(circle at 30% 25%,#ffd7aa,#e99a63);
+    border-radius:50%;
+    box-shadow:inset -8px -8px 10px rgba(0,0,0,.25);
+}
+
+.cap{
+    position:absolute;
+    width:50px;
+    height:22px;
+    left:3px;
+    top:0;
+    background:linear-gradient(145deg,#ff3333,#9b0000);
+    border-radius:25px 25px 8px 8px;
+    box-shadow:inset -6px -6px 8px rgba(0,0,0,.35);
+}
+
+.cap:after{
+    content:"";
+    position:absolute;
+    width:24px;
+    height:9px;
+    background:#b00000;
+    right:-7px;
+    top:12px;
+    border-radius:10px;
+}
+
+.face{
+    position:absolute;
+    width:8px;
+    height:8px;
+    background:#111;
+    border-radius:50%;
+    right:10px;
+    top:20px;
+}
+
+.mustache{
+    position:absolute;
+    width:22px;
+    height:8px;
+    background:#3b1d0d;
+    border-radius:50%;
+    right:2px;
+    top:31px;
+}
+
+.body{
+    position:absolute;
+    width:45px;
+    height:42px;
+    left:5px;
+    top:43px;
+    background:linear-gradient(145deg,#1565c0,#063b8e);
+    border-radius:10px;
+    box-shadow:inset -8px -8px 10px rgba(0,0,0,.35);
+}
+
+.body:before{
+    content:"";
+    position:absolute;
+    width:48px;
+    height:22px;
+    left:-2px;
+    top:-5px;
+    background:linear-gradient(145deg,#ff3333,#a40000);
+    border-radius:12px;
+}
+
+.arm{
+    position:absolute;
+    width:15px;
+    height:40px;
+    top:48px;
+    background:linear-gradient(145deg,#ff3333,#9b0000);
+    border-radius:12px;
+    transform-origin:top;
+}
+
+.arm.left{left:-5px}
+.arm.right{right:-5px}
+
+.hand{
+    position:absolute;
+    width:18px;
+    height:18px;
+    background:#ffd7aa;
+    border-radius:50%;
+    bottom:-8px;
+    left:-2px;
+}
+
+.leg{
+    position:absolute;
+    width:18px;
+    height:33px;
+    top:78px;
+    background:linear-gradient(145deg,#0d47a1,#052d68);
+    border-radius:8px;
+    transform-origin:top;
+}
+
+.leg.left{left:9px}
+.leg.right{right:9px}
+
+.shoe{
+    position:absolute;
+    width:25px;
+    height:12px;
+    background:linear-gradient(145deg,#5a2c11,#2c1205);
+    border-radius:10px;
+    bottom:-8px;
+    left:-4px;
+}
+
+.player.walk .leg.left{animation:walkLeg .25s infinite alternate}
+.player.walk .leg.right{animation:walkLeg2 .25s infinite alternate}
+.player.walk .arm.left{animation:walkArm .25s infinite alternate}
+.player.walk .arm.right{animation:walkArm2 .25s infinite alternate}
+
+@keyframes walkLeg{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+@keyframes walkLeg2{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes walkArm{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes walkArm2{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+
+.enemy{
+    position:absolute;
+    width:55px;
+    height:45px;
+    background:radial-gradient(circle at 30% 20%,#b565ff,#5a189a);
+    border-radius:50% 50% 10px 10px;
+    box-shadow:inset -8px -8px 10px rgba(0,0,0,.35),0 8px 10px rgba(0,0,0,.3);
+}
+
+.enemy:before,.enemy:after{
+    content:"";
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:white;
+    border-radius:50%;
+    top:13px;
+}
+
+.enemy:before{left:14px}
+.enemy:after{right:14px}
+
+.lava{
+    position:absolute;
+    background:linear-gradient(orange,red);
+    border-radius:12px 12px 0 0;
+    box-shadow:0 0 25px red;
+    animation:lava .5s infinite alternate;
+}
+
+@keyframes lava{
+    from{filter:brightness(1)}
+    to{filter:brightness(1.5)}
+}
+
+.mushroom{
+    position:absolute;
+    width:38px;
+    height:38px;
+    background:radial-gradient(circle at 30% 20%,#ff7777,#c40000);
+    border-radius:50% 50% 12px 12px;
+    border:4px solid white;
+    box-shadow:0 8px 10px rgba(0,0,0,.35);
+    animation:bounce 1s infinite alternate;
+}
+
+.mushroom:after{
+    content:"";
+    position:absolute;
+    width:20px;
+    height:18px;
+    background:#ffd7aa;
+    left:5px;
+    bottom:-15px;
+    border-radius:5px;
+}
+
+@keyframes bounce{
+    from{transform:translateY(0)}
+    to{transform:translateY(-8px)}
+}
+
+.star{
+    position:absolute;
+    width:38px;
+    height:38px;
+    background:yellow;
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+    filter:drop-shadow(0 0 15px yellow);
+    animation:spinStar 1s infinite linear;
+}
+
+@keyframes spinStar{
+    from{transform:rotate(0deg)}
+    to{transform:rotate(360deg)}
+}
+
+.fireball{
+    position:absolute;
+    width:25px;
+    height:25px;
+    background:radial-gradient(circle,yellow,orange,red);
+    border-radius:50%;
+    box-shadow:0 0 20px orange;
+}
+
+.checkpoint{
+    position:absolute;
+    width:10px;
+    height:130px;
+    background:#222;
+}
+
+.checkpoint:after{
+    content:"";
+    position:absolute;
+    width:75px;
+    height:42px;
+    left:10px;
+    top:0;
+    background:#00ff88;
+    clip-path:polygon(0 0,100% 50%,0 100%);
+}
+
+.flag{
+    position:absolute;
+    width:10px;
+    height:180px;
+    background:linear-gradient(#fff,#aaa);
+    border-radius:10px;
+    box-shadow:4px 4px 8px rgba(0,0,0,.35);
+}
+
+.flag:after{
+    content:"";
+    position:absolute;
+    width:90px;
+    height:55px;
+    left:10px;
+    top:10px;
+    background:linear-gradient(145deg,#ff006e,#9b003f);
+    clip-path:polygon(0 0,100% 50%,0 100%);
+}
+
+.boss{
+    position:absolute;
+    width:140px;
+    height:120px;
+    background:radial-gradient(circle at 30% 20%,#ff4d6d,#3a0ca3);
+    border-radius:30px;
+    box-shadow:inset -15px -15px 20px rgba(0,0,0,.4),0 0 30px red;
+}
+
+.boss:after{
+    content:"BOSS";
+    position:absolute;
+    color:white;
+    font-weight:bold;
+    font-size:24px;
+    left:33px;
+    top:45px;
+    text-shadow:2px 2px black;
+}
+
+.bossAttack{
+    position:absolute;
+    width:30px;
+    height:30px;
+    background:radial-gradient(circle,yellow,red);
+    border-radius:50%;
+    box-shadow:0 0 20px red;
+}
+
+#message{
+    position:absolute;
+    inset:0;
+    z-index:100;
+    background:rgba(0,0,0,.75);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    padding:20px;
+}
+
+#message h1{font-size:45px;margin-bottom:15px}
+#message p{font-size:19px;margin:5px}
+
+button{
+    margin-top:18px;
+    padding:14px 35px;
+    font-size:20px;
+    border:none;
+    border-radius:25px;
+    background:gold;
+    cursor:pointer;
+}
+
+.controls{
+    position:absolute;
+    bottom:20px;
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    padding:0 25px;
+    z-index:80;
+}
+
+.controls button{
+    width:62px;
+    height:62px;
+    border-radius:50%;
+    font-size:25px;
+    background:rgba(255,255,255,.75);
+}
+
+.hidden{display:none!important}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <div id="hud">
+        Level: <span id="level">1</span><br>
+        Score: <span id="score">0</span><br>
+        High Score: <span id="highScore">0</span><br>
+        Lives: <span id="lives">3</span><br>
+        Time: <span id="time">120</span><br>
+        Power: <span id="power">Normal</span>
+    </div>
+
+    <div id="bossHud">
+        Boss Health
+        <div id="bossBar">
+            <div id="bossHealth"></div>
+        </div>
+    </div>
+
+    <div id="world">
+        <div id="player" class="player">
+            <div class="cap"></div>
+            <div class="head">
+                <div class="face"></div>
+                <div class="mustache"></div>
+            </div>
+            <div class="body"></div>
+            <div class="arm left"><div class="hand"></div></div>
+            <div class="arm right"><div class="hand"></div></div>
+            <div class="leg left"><div class="shoe"></div></div>
+            <div class="leg right"><div class="shoe"></div></div>
+        </div>
+    </div>
+
+    <div id="message">
+        <h1>3D Style Platform Boss Game</h1>
+        <p>Move, jump, collect coins, use power-ups, shoot fireballs, and defeat the boss.</p>
+        <p>Move: Arrow / A / D</p>
+        <p>Jump: Space / W</p>
+        <p>Fireball: F</p>
+        <p>Pause: P</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div class="controls">
+        <button id="leftBtn">⬅</button>
+        <button id="jumpBtn">⬆</button>
+        <button id="fireBtn">🔥</button>
+        <button id="rightBtn">➡</button>
+    </div>
+</div>
+
+<script>
+const player=document.getElementById("player");
+const world=document.getElementById("world");
+const scoreEl=document.getElementById("score");
+const highScoreEl=document.getElementById("highScore");
+const livesEl=document.getElementById("lives");
+const levelEl=document.getElementById("level");
+const timeEl=document.getElementById("time");
+const powerEl=document.getElementById("power");
+const message=document.getElementById("message");
+const bossHud=document.getElementById("bossHud");
+const bossHealthEl=document.getElementById("bossHealth");
+
+let x=80,y=300,vx=0,vy=0;
+let score=0,lives=3,level=1,time=120;
+let keys={},running=false,paused=false,onGround=false;
+let cameraX=0,facing=1;
+let checkpointX=80,checkpointY=300;
+let powered=false,doubleJump=false,doubleJumpUsed=false,invincible=false;
+let timerInterval,bossAttackInterval;
+let enemyDirections=[],bossDirection=1,bossHealth=100;
+
+let highScore=localStorage.getItem("threeDStyleHighScore") || 0;
+highScoreEl.textContent=highScore;
+
+const gravity=.7;
+const speed=6;
+const jumpPower=16;
+
+const levels=[
+{
+width:2600,flagX:2450,time:120,boss:false,
+clouds:[[200,80],[800,120],[1500,70]],
+platforms:[[0,520,2600,80],[350,420,180,35],[700,350,180,35],[1050,430,200,35],[1450,360,220,35],[1900,430,200,35]],
+blocks:[[430,320],[780,250],[1520,260]],
+coins:[[410,375],[760,305],[1120,385],[1510,315],[1980,385]],
+enemies:[[600,475,false],[1320,475,false],[1750,475,false]],
+lava:[],
+mushrooms:[[900,470]],
+stars:[],
+checkpoints:[[1250,390]]
+},
+{
+width:3300,flagX:3150,time:110,boss:false,
+clouds:[[200,80],[900,120],[1700,70],[2500,100]],
+platforms:[[0,520,3300,80],[300,430,170,35],[620,350,160,35],[950,440,170,35],[1300,360,180,35],[1650,300,180,35],[2000,400,190,35],[2400,330,220,35],[2750,430,180,35]],
+blocks:[[650,250],[1700,200],[2450,230]],
+coins:[[350,385],[670,305],[1000,395],[1360,315],[1700,255],[2070,355],[2480,285],[2810,385]],
+enemies:[[520,475,false],[1120,475,true],[1850,475,false],[2250,475,true]],
+lava:[[820,540,150,40]],
+mushrooms:[[1500,315]],
+stars:[],
+checkpoints:[[1600,390]]
+},
+{
+width:4000,flagX:3850,time:100,boss:false,
+clouds:[[200,80],[900,120],[1800,70],[2800,100]],
+platforms:[[0,520,4000,80],[350,420,150,35],[650,340,150,35],[950,260,150,35],[1300,380,180,35],[1650,300,160,35],[2000,430,200,35],[2400,350,180,35],[2800,270,160,35],[3200,410,220,35]],
+blocks:[[950,170],[2000,330],[2800,180]],
+coins:[[390,375],[690,295],[990,215],[1360,335],[1700,255],[2070,385],[2470,305],[2835,225],[3280,365]],
+enemies:[[580,475,true],[1200,475,false],[1850,475,true],[2300,475,false],[3000,475,true]],
+lava:[[780,540,160,40],[1500,540,180,40],[2550,540,180,40]],
+mushrooms:[[2150,385]],
+stars:[[1000,215]],
+checkpoints:[[1900,390]]
+},
+{
+width:4600,flagX:4450,time:90,boss:false,
+clouds:[[200,80],[1100,120],[2100,70],[3300,100]],
+platforms:[[0,520,4600,80],[300,430,130,35],[560,360,130,35],[850,290,130,35],[1150,400,170,35],[1500,320,160,35],[1850,250,160,35],[2200,390,180,35],[2600,310,150,35],[3000,240,150,35],[3400,370,200,35],[3800,300,180,35]],
+blocks:[[560,260],[1850,150],[3000,140]],
+coins:[[340,385],[600,315],[890,245],[1200,355],[1550,275],[1900,205],[2250,345],[2640,265],[3040,195],[3470,325],[3860,255]],
+enemies:[[500,475,true],[1050,475,true],[1700,475,false],[2350,475,true],[2900,475,false],[3600,475,true]],
+lava:[[700,540,180,40],[1350,540,180,40],[2450,540,200,40],[3150,540,220,40]],
+mushrooms:[[3050,195]],
+stars:[],
+checkpoints:[[2200,390]]
+},
+{
+width:5300,flagX:5120,time:100,boss:true,
+clouds:[[200,80],[1100,120],[2200,70],[3400,100],[4500,80]],
+platforms:[[0,520,5300,80],[280,430,120,35],[520,350,120,35],[780,270,120,35],[1100,390,150,35],[1400,310,150,35],[1750,230,150,35],[2100,380,160,35],[2450,300,150,35],[2800,220,150,35],[3200,360,170,35],[3600,280,170,35],[4000,200,170,35],[4400,390,200,35],[4700,520,600,80]],
+blocks:[[780,170],[1750,130],[4000,100]],
+coins:[[310,385],[550,305],[810,225],[1140,345],[1450,265],[1790,185],[2140,335],[2490,255],[2840,175],[3250,315],[3650,235],[4050,155],[4470,345]],
+enemies:[[480,475,true],[950,475,true],[1500,475,true],[2050,475,false],[2650,475,true],[3350,475,false]],
+lava:[[650,540,200,40],[1250,540,220,40],[2300,540,220,40],[3000,540,250,40],[3750,540,260,40]],
+mushrooms:[[3650,235]],
+stars:[[4300,345]],
+checkpoints:[[2500,390],[4400,390]]
+}
+];
+
+document.addEventListener("keydown",e=>{
+    keys[e.key]=true;
+    if(e.key==="ArrowUp"||e.key===" "||e.key==="w"||e.key==="W") jump();
+    if(e.key==="f"||e.key==="F") shootFireball();
+    if(e.key==="p"||e.key==="P") togglePause();
+});
+
+document.addEventListener("keyup",e=>keys[e.key]=false);
+
+function startGame(){
+    running=true;
+    paused=false;
+    message.classList.add("hidden");
+    loadLevel();
+    startTimer();
+    loop();
+}
+
+function loadLevel(){
+    world.innerHTML="";
+    world.appendChild(player);
+    enemyDirections=[];
+    const data=levels[level-1];
+
+    world.style.width=data.width+"px";
+    levelEl.textContent=level;
+    checkpointX=80;
+    checkpointY=300;
+    bossHealth=100;
+    bossHealthEl.style.width="100%";
+    bossHud.style.display=data.boss?"block":"none";
+
+    data.clouds.forEach(a=>create("cloud",a[0],a[1]));
+
+    data.platforms.forEach(a=>{
+        const el=create("platform",a[0],a[1]);
+        el.style.width=a[2]+"px";
+        el.style.height=a[3]+"px";
+    });
+
+    data.blocks.forEach(a=>create("block",a[0],a[1]));
+    data.coins.forEach(a=>create("coin",a[0],a[1]));
+
+    data.enemies.forEach((a,i)=>{
+        const el=create("enemy",a[0],a[1]);
+        el.dataset.move=a[2];
+        el.dataset.start=a[0];
+        enemyDirections[i]=1;
+    });
+
+    data.lava.forEach(a=>{
+        const el=create("lava",a[0],a[1]);
+        el.style.width=a[2]+"px";
+        el.style.height=a[3]+"px";
+    });
+
+    data.mushrooms.forEach(a=>create("mushroom",a[0],a[1]));
+    data.stars.forEach(a=>create("star",a[0],a[1]));
+    data.checkpoints.forEach(a=>create("checkpoint",a[0],a[1]));
+
+    if(data.boss){
+        create("boss",4750,400);
+        startBossAttack();
+    }else{
+        clearInterval(bossAttackInterval);
+        create("flag",data.flagX,340);
+    }
+
+    x=80;y=300;vy=0;
+    powered=false;
+    doubleJump=false;
+    doubleJumpUsed=false;
+    invincible=false;
+    player.classList.remove("big");
+    powerEl.textContent="Normal";
+}
+
+function create(cls,left,top){
+    const el=document.createElement("div");
+    el.className=cls;
+    el.style.left=left+"px";
+    el.style.top=top+"px";
+    world.appendChild(el);
+    return el;
+}
+
+function startTimer(){
+    clearInterval(timerInterval);
+    time=levels[level-1].time;
+    timeEl.textContent=time;
+
+    timerInterval=setInterval(()=>{
+        if(running&&!paused){
+            time--;
+            timeEl.textContent=time;
+            if(time<=0) loseLife();
+        }
+    },1000);
+}
+
+function togglePause(){
+    if(!running)return;
+    paused=!paused;
+
+    if(paused){
+        message.classList.remove("hidden");
+        message.innerHTML=`<h1>Paused</h1><p>Press P to resume</p><button onclick="togglePause()">Resume</button>`;
+    }else{
+        message.classList.add("hidden");
+        loop();
+    }
+}
+
+function jump(){
+    if(!running||paused)return;
+
+    if(onGround){
+        vy=-jumpPower;
+        onGround=false;
+        doubleJumpUsed=false;
+    }else if(doubleJump&&!doubleJumpUsed){
+        vy=-jumpPower;
+        doubleJumpUsed=true;
+    }
+}
+
+function shootFireball(){
+    if(!running||paused)return;
+    const f=create("fireball",x+25,y+35);
+    f.dataset.dir=facing;
+}
+
+function loop(){
+    if(!running||paused)return;
+
+    vx=0;
+
+    if(keys["ArrowLeft"]||keys["a"]||keys["A"]){
+        vx=-speed;
+        facing=-1;
+        player.style.transform=powered?"scaleX(-1) scale(1.18)":"scaleX(-1)";
+        player.classList.add("walk");
+    }else if(keys["ArrowRight"]||keys["d"]||keys["D"]){
+        vx=speed;
+        facing=1;
+        player.style.transform=powered?"scaleX(1) scale(1.18)":"scaleX(1)";
+        player.classList.add("walk");
+    }else{
+        player.classList.remove("walk");
+        player.style.transform=powered?`scaleX(${facing}) scale(1.18)`:`scaleX(${facing})`;
+    }
+
+    x+=vx;
+    vy+=gravity;
+    y+=vy;
+    onGround=false;
+
+    checkPlatforms();
+    moveEnemies();
+    moveFireballs();
+    moveBoss();
+    moveBossAttacks();
+    collectCoins();
+    hitBlocks();
+    collectMushroom();
+    collectStar();
+    checkCheckpoint();
+    checkEnemies();
+    checkLava();
+    checkBossCollision();
+    checkWin();
+
+    if(x<0)x=0;
+    if(x>levels[level-1].width-60)x=levels[level-1].width-60;
+    if(y>700)loseLife();
+
+    cameraX=Math.min(0,Math.max(-(levels[level-1].width-window.innerWidth),-x+window.innerWidth/3));
+    world.style.left=cameraX+"px";
+
+    player.style.left=x+"px";
+    player.style.top=y+"px";
+
+    requestAnimationFrame(loop);
+}
+
+function checkPlatforms(){
+    const h=powered?105:90;
+
+    document.querySelectorAll(".platform").forEach(p=>{
+        const px=parseFloat(p.style.left);
+        const py=parseFloat(p.style.top);
+        const pw=parseFloat(p.style.width);
+        const ph=parseFloat(p.style.height);
+
+        if(x+55>px&&x<px+pw&&y+h>py&&y+h<py+ph+25&&vy>=0){
+            y=py-h;
+            vy=0;
+            onGround=true;
+            doubleJumpUsed=false;
+        }
+    });
+}
+
+function moveEnemies(){
+    document.querySelectorAll(".enemy").forEach((e,i)=>{
+        if(e.dataset.move==="true"){
+            let ex=parseFloat(e.style.left);
+            let start=parseFloat(e.dataset.start);
+            ex+=enemyDirections[i]*2.5;
+            if(ex>start+140)enemyDirections[i]=-1;
+            if(ex<start-140)enemyDirections[i]=1;
+            e.style.left=ex+"px";
+        }
+    });
+}
+
+function moveFireballs(){
+    document.querySelectorAll(".fireball").forEach(f=>{
+        let fx=parseFloat(f.style.left);
+        let fy=parseFloat(f.style.top);
+        let dir=parseInt(f.dataset.dir);
+        fx+=dir*11;
+        f.style.left=fx+"px";
+
+        document.querySelectorAll(".enemy").forEach(e=>{
+            if(rect(fx,fy,25,25,parseFloat(e.style.left),parseFloat(e.style.top),55,45)){
+                e.remove();
+                f.remove();
+                score+=30;
+                updateScore();
+            }
+        });
+
+        document.querySelectorAll(".boss").forEach(b=>{
+            if(rect(fx,fy,25,25,parseFloat(b.style.left),parseFloat(b.style.top),140,120)){
+                f.remove();
+                bossHealth-=10;
+                bossHealthEl.style.width=bossHealth+"%";
+
+                if(bossHealth<=0){
+                    b.remove();
+                    clearInterval(bossAttackInterval);
+                    create("flag",levels[level-1].flagX,340);
+                    score+=500;
+                    updateScore();
+                }
+            }
+        });
+
+        if(fx<0||fx>levels[level-1].width)f.remove();
+    });
+}
+
+function moveBoss(){
+    document.querySelectorAll(".boss").forEach(b=>{
+        let bx=parseFloat(b.style.left);
+        bx+=bossDirection*2;
+        if(bx>4950)bossDirection=-1;
+        if(bx<4550)bossDirection=1;
+        b.style.left=bx+"px";
+    });
+}
+
+function startBossAttack(){
+    clearInterval(bossAttackInterval);
+    bossAttackInterval=setInterval(()=>{
+        if(!running||paused)return;
+        const b=document.querySelector(".boss");
+        if(!b)return;
+        const a=create("bossAttack",parseFloat(b.style.left),parseFloat(b.style.top)+55);
+        a.dataset.dir=-1;
+    },1200);
+}
+
+function moveBossAttacks(){
+    document.querySelectorAll(".bossAttack").forEach(a=>{
+        let ax=parseFloat(a.style.left);
+        ax-=7;
+        a.style.left=ax+"px";
+
+        if(playerHit(ax,parseFloat(a.style.top),30,30)){
+            a.remove();
+            damagePlayer();
+        }
+
+        if(ax<0)a.remove();
+    });
+}
+
+function collectCoins(){
+    document.querySelectorAll(".coin").forEach(c=>{
+        if(playerHit(parseFloat(c.style.left),parseFloat(c.style.top),35,35)){
+            c.remove();
+            score+=10;
+            updateScore();
+        }
+    });
+}
+
+function hitBlocks(){
+    document.querySelectorAll(".block").forEach(b=>{
+        const bx=parseFloat(b.style.left);
+        const by=parseFloat(b.style.top);
+
+        if(x+55>bx&&x<bx+55&&y<by+55&&y>by+35&&vy<0){
+            vy=3;
+
+            if(!b.classList.contains("used")){
+                b.classList.add("used");
+                b.style.background="linear-gradient(145deg,#999,#555)";
+                b.style.boxShadow="inset -6px -6px 8px rgba(0,0,0,.4),0 8px 0 #333";
+
+                const c=create("coin",bx+10,by-45);
+                score+=5;
+                updateScore();
+            }
+        }
+    });
+}
+
+function collectMushroom(){
+    document.querySelectorAll(".mushroom").forEach(m=>{
+        if(playerHit(parseFloat(m.style.left),parseFloat(m.style.top),38,50)){
+            m.remove();
+            powered=true;
+            doubleJump=true;
+            player.classList.add("big");
+            powerEl.textContent="Big + Double Jump";
+            score+=50;
+            updateScore();
+        }
+    });
+}
+
+function collectStar(){
+    document.querySelectorAll(".star").forEach(s=>{
+        if(playerHit(parseFloat(s.style.left),parseFloat(s.style.top),38,38)){
+            s.remove();
+            invincible=true;
+            powerEl.textContent="Star Power";
+            score+=100;
+            updateScore();
+
+            setTimeout(()=>{
+                invincible=false;
+                powerEl.textContent=powered?"Big + Double Jump":"Normal";
+            },8000);
+        }
+    });
+}
+
+function checkCheckpoint(){
+    document.querySelectorAll(".checkpoint").forEach(c=>{
+        if(playerHit(parseFloat(c.style.left),parseFloat(c.style.top),80,130)){
+            checkpointX=parseFloat(c.style.left);
+            checkpointY=300;
+            c.style.opacity=".5";
+        }
+    });
+}
+
+function checkEnemies(){
+    const h=powered?105:90;
+
+    document.querySelectorAll(".enemy").forEach(e=>{
+        const ex=parseFloat(e.style.left);
+        const ey=parseFloat(e.style.top);
+
+        if(playerHit(ex,ey,55,45)){
+            if(invincible){
+                e.remove();
+                score+=40;
+                updateScore();
+            }else if(vy>0&&y+h-10<ey+20){
+                e.remove();
+                vy=-10;
+                score+=25;
+                updateScore();
+            }else{
+                damagePlayer();
+            }
+        }
+    });
+}
+
+function checkLava(){
+    document.querySelectorAll(".lava").forEach(l=>{
+        if(playerHit(parseFloat(l.style.left),parseFloat(l.style.top),parseFloat(l.style.width),parseFloat(l.style.height))){
+            loseLife();
+        }
+    });
+}
+
+function checkBossCollision(){
+    document.querySelectorAll(".boss").forEach(b=>{
+        if(playerHit(parseFloat(b.style.left),parseFloat(b.style.top),140,120)){
+            if(invincible){
+                bossHealth-=20;
+                bossHealthEl.style.width=bossHealth+"%";
+                x-=70*facing;
+
+                if(bossHealth<=0){
+                    b.remove();
+                    clearInterval(bossAttackInterval);
+                    create("flag",levels[level-1].flagX,340);
+                    score+=500;
+                    updateScore();
+                }
+            }else{
+                damagePlayer();
+            }
+        }
+    });
+}
+
+function damagePlayer(){
+    if(powered){
+        powered=false;
+        doubleJump=false;
+        player.classList.remove("big");
+        powerEl.textContent="Normal";
+        x-=70*facing;
+    }else{
+        loseLife();
+    }
+}
+
+function checkWin(){
+    const flag=document.querySelector(".flag");
+
+    if(flag&&x>levels[level-1].flagX-30){
+        if(level<levels.length){
+            level++;
+            running=false;
+            clearInterval(timerInterval);
+            clearInterval(bossAttackInterval);
+
+            message.classList.remove("hidden");
+            message.innerHTML=`
+                <h1>Level ${level}</h1>
+                <p>Next level unlocked.</p>
+                <button onclick="nextLevel()">Start Level ${level}</button>
+            `;
+        }else{
+            endGame("You Defeated The Boss!");
+        }
+    }
+}
+
+function playerHit(objX,objY,objW,objH){
+    const h=powered?105:90;
+    return rect(x,y,55,h,objX,objY,objW,objH);
+}
+
+function rect(aX,aY,aW,aH,bX,bY,bW,bH){
+    return aX+aW>bX&&aX<bX+bW&&aY+aH>bY&&aY<bY+bH;
+}
+
+function loseLife(){
+    lives--;
+    livesEl.textContent=lives;
+
+    if(lives<=0){
+        endGame("Game Over");
+    }else{
+        x=checkpointX;
+        y=checkpointY;
+        vy=0;
+        powered=false;
+        doubleJump=false;
+        invincible=false;
+        player.classList.remove("big");
+        powerEl.textContent="Normal";
+    }
+}
+
+function nextLevel(){
+    message.classList.add("hidden");
+    running=true;
+    paused=false;
+    loadLevel();
+    startTimer();
+    loop();
+}
+
+function updateScore(){
+    scoreEl.textContent=score;
+
+    if(score>highScore){
+        highScore=score;
+        localStorage.setItem("threeDStyleHighScore",highScore);
+        highScoreEl.textContent=highScore;
+    }
+}
+
+function endGame(text){
+    running=false;
+    clearInterval(timerInterval);
+    clearInterval(bossAttackInterval);
+    updateScore();
+
+    message.classList.remove("hidden");
+    message.innerHTML=`
+        <h1>${text}</h1>
+        <p>Final Score: ${score}</p>
+        <p>High Score: ${highScore}</p>
+        <p>Level Reached: ${level}</p>
+        <button onclick="location.reload()">Play Again</button>
+    `;
+}
+
+document.getElementById("leftBtn").onmousedown=()=>keys["ArrowLeft"]=true;
+document.getElementById("leftBtn").onmouseup=()=>keys["ArrowLeft"]=false;
+document.getElementById("rightBtn").onmousedown=()=>keys["ArrowRight"]=true;
+document.getElementById("rightBtn").onmouseup=()=>keys["ArrowRight"]=false;
+document.getElementById("jumpBtn").onclick=()=>jump();
+document.getElementById("fireBtn").onclick=()=>shootFireball();
+
+document.getElementById("leftBtn").ontouchstart=e=>{e.preventDefault();keys["ArrowLeft"]=true};
+document.getElementById("leftBtn").ontouchend=e=>{e.preventDefault();keys["ArrowLeft"]=false};
+document.getElementById("rightBtn").ontouchstart=e=>{e.preventDefault();keys["ArrowRight"]=true};
+document.getElementById("rightBtn").ontouchend=e=>{e.preventDefault();keys["ArrowRight"]=false};
+document.getElementById("jumpBtn").ontouchstart=e=>{e.preventDefault();jump()};
+document.getElementById("fireBtn").ontouchstart=e=>{e.preventDefault();shootFireball()};
+</script>
+
+</body>
+</html>
